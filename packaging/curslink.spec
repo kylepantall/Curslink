@@ -29,6 +29,9 @@ hiddenimports += collect_submodules("pynput")
 hiddenimports += collect_submodules("curslink")
 # zeroconf (LAN discovery) is partly compiled and imported lazily.
 hiddenimports += collect_submodules("zeroconf") + ["ifaddr"]
+# HTTPS trust (curslink/net/trust.py): the system store, certifi's bundle as a fallback.
+hiddenimports += collect_submodules("truststore") + ["certifi"]
+datas += collect_data_files("certifi")
 # macOS: pyobjc for the window glass, the Dock icon, camera names and raising
 # the window under a file drag (Quartz, HIServices), and mirror mode's capture
 # stream (ScreenCaptureKit, CoreMedia).

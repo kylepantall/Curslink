@@ -236,3 +236,43 @@ def test_windows_setup_install_works_without_a_console(tmp_path, monkeypatch):
     assert started["cmd"][:2] == ["cmd", "/c"]
     assert started["creationflags"] & 0x08000000  # CREATE_NO_WINDOW
     assert (tmp_path / "curslink-9.0.0-windows-x64-setup.cmd").exists()
+
+
+def test_github_calls_verify_against_the_system_store(monkeypatch):
+    """Updates must check GitHub's certificate with the system's trust store
+    (a work proxy's root lives there), never with verification off."""
+    import ssl
+    from curslink.net import trust
+
+    seen = {}
+
+    def fake_urlopen(req, timeout=None, context=None):
+        seen["context"] = context
+        raise OSError("stop")
+
+    monkeypatch.setattr(update.urllib.request, "urlopen", fake_urlopen)
+    with pytest.raises(OSError):
+        update._get("https://api.github.com/x", 5)
+    ctx = seen["context"]
+    assert ctx is trust.https_context()
+    assert ctx.verify_mode == ssl.CERT_REQUIRED
+    assert ctx.check_hostname
+
+
+def test_trust_falls_back_to_certifi(monkeypatch):
+    import builtins
+    import ssl
+    from curslink.net import trust
+
+    real_import = builtins.__import__
+
+    def no_truststore(name, *a, **k):
+        if name == "truststore":
+            raise ImportError("not here")
+        return real_import(name, *a, **k)
+
+    monkeypatch.setattr(builtins, "__import__", no_truststore)
+    ctx = trust.build_context()
+    assert isinstance(ctx, ssl.SSLContext)
+    assert ctx.verify_mode == ssl.CERT_REQUIRED
+    assert ctx.cert_store_stats()["x509_ca"] > 0
