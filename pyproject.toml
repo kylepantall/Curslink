@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "curslink"
-version = "0.4.129"
+version = "0.4.131"
 description = "Look at a device and your mouse and keyboard follow: gaze and edge based input switching across computers."
 readme = "README.md"
 license = "LicenseRef-Curslink"
@@ -14,6 +14,10 @@ dependencies = [
     "pynput>=1.7",
     "zeroconf>=0.132",
     "tomlkit>=0.13",
+    # HTTPS (updates, the face model) checked against the system's own
+    # certificate store, with certifi as the fallback: see curslink/net/trust.py.
+    "truststore>=0.10",
+    "certifi>=2024.2",
 ]
 
 [project.optional-dependencies]

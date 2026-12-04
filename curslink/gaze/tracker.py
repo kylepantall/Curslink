@@ -16,6 +16,7 @@ import urllib.request
 from pathlib import Path
 from typing import Callable
 
+from curslink.net.trust import https_context
 from curslink.gaze.headpose import AngleSmoother, rotation_to_euler
 
 log = logging.getLogger(__name__)
@@ -49,7 +50,7 @@ def ensure_model(path: Path | None = None, progress: Callable[[int, int], None] 
         started = time.monotonic()
         tmp = path.with_suffix(".part")
         try:
-            with urllib.request.urlopen(MODEL_URL, timeout=30) as resp, open(tmp, "wb") as out:
+            with urllib.request.urlopen(MODEL_URL, timeout=30, context=https_context()) as resp, open(tmp, "wb") as out:
                 total = int(resp.headers.get("Content-Length") or 0)
                 done = 0
                 if progress:

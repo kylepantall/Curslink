@@ -44,6 +44,7 @@ from pathlib import Path, PureWindowsPath
 from typing import Any, Callable
 
 from curslink import __version__
+from curslink.net.trust import https_context
 
 log = logging.getLogger(__name__)
 
@@ -178,7 +179,9 @@ def _get(url: str, timeout: float, accept: str = "application/octet-stream"):
         # Unredirected: downloads redirect to a signed storage URL that
         # refuses a second set of credentials.
         req.add_unredirected_header("Authorization", f"Bearer {token}")
-    return urllib.request.urlopen(req, timeout=timeout)
+    # Checked against the system's certificates, so a work proxy's or
+    # antivirus's own root is trusted like it is in the browser.
+    return urllib.request.urlopen(req, timeout=timeout, context=https_context())
 
 
 @dataclass
